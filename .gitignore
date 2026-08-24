@@ -1,0 +1,12 @@
+node_modules/
+packs/
+*.log
+.DS_Store
+Thumbs.db
+/dist/
+/module.zip
+
+# Materiale di lavoro: manuale, export di riferimento, golden template.
+# Contiene opera protetta da copyright: non deve finire nel repo pubblico.
+Materiale/
+templates/*.json

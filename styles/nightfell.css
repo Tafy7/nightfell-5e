@@ -1,0 +1,17 @@
+/* Nightfell 5e — stili del modulo */
+
+.nightfell-card {
+  border-left: 3px solid #7a5aa8;
+  padding-left: 0.6em;
+}
+
+.nightfell-card h3 {
+  margin: 0 0 0.3em;
+  color: #7a5aa8;
+  border-bottom: 1px solid #7a5aa8;
+}
+
+.nightfell-posseduto {
+  color: #c0392b;
+  font-weight: bold;
+}

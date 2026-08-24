@@ -1,0 +1,73 @@
+name: Release
+
+# Si attiva quando pubblichi un tag tipo v0.2.0.
+# Compila i compendi, riscrive module.json con la versione e gli URL giusti,
+# e allega module.json + module.zip alla release. Il manifest "latest" punta
+# sempre all'ultima release, quindi Foundry aggiorna da solo.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Installa le dipendenze
+        run: npm ci || npm install
+
+      - name: Compila i compendi
+        run: npm run pack
+
+      - name: Ricava la versione dal tag
+        id: ver
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Scrivi versione e URL nel manifest
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          node - <<'EOF'
+          import fs from "node:fs";
+          const version = process.env.VERSION;
+          const repo = process.env.REPO;
+          const base = `https://github.com/${repo}`;
+          const m = JSON.parse(fs.readFileSync("module.json", "utf8"));
+          m.version = version;
+          m.url = base;
+          m.manifest = `${base}/releases/latest/download/module.json`;
+          m.download = `${base}/releases/download/v${version}/module.zip`;
+          m.readme = `${base}/blob/main/README.md`;
+          m.bugs = `${base}/issues`;
+          fs.writeFileSync("module.json", JSON.stringify(m, null, 2) + "\n");
+          console.log(`module.json aggiornato alla ${version}`);
+          EOF
+
+      - name: Crea module.zip
+        run: |
+          zip -r module.zip \
+            module.json \
+            scripts/ styles/ lang/ packs/ \
+            LICENSE README.md \
+            -x "*.DS_Store" "*/.gitkeep"
+
+      - name: Pubblica la release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            module.json
+            module.zip
+          fail_on_unmatched_files: true
+          generate_release_notes: true

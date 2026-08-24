@@ -1,0 +1,23 @@
+{
+  "name": "nightfell-5e",
+  "version": "0.1.0",
+  "description": "Modulo Foundry VTT per l'ambientazione Nightfell (dnd5e)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pack": "node tools/pack.mjs",
+    "pack:full": "NIGHTFELL_FULL=1 node tools/pack.mjs",
+    "unpack": "node tools/unpack.mjs",
+    "validate": "node tools/validate.mjs",
+    "ids": "node tools/ids.mjs",
+    "clean": "node -e \"fs.rmSync('packs',{recursive:true,force:true})\"",
+    "test": "node tools/smoke-test.mjs"
+  },
+  "devDependencies": {
+    "@foundryvtt/foundryvtt-cli": "^3.0.4",
+    "yaml": "^2.5.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
